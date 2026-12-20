@@ -1,0 +1,14 @@
+.venv/
+.pio/
+.pio-core/
+*.log
+__pycache__/
+src/roots.h
+
+
+# Local firmware packages and credentials
+/WakeLAN-*.bin
+/WakeLAN-*.zip
+*.dpapi
+.env
+.env.*

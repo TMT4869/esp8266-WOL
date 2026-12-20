@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#102335">
+  <title>WakeLAN</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <header class="masthead">
+    <div class="frame">
+      <div class="top">
+        <div class="brand"><span class="mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v10M6 5a9 9 0 1 0 12 0"/></svg></span>WakeLAN</div>
+        <div class="top-actions">
+          <label class="language-picker"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M3 12h18M12 3q-8 9 0 18 8-9 0-18"/></svg><span class="sr" id="language-label" data-t="language">Language</span>
+            <span aria-hidden="true" id="language-order">EN / VI</span>
+            <select id="language" aria-labelledby="language-label"><option value="en">English</option><option value="vi">Tiếng Việt</option></select>
+          </label>
+          <button id="logout" class="quiet" data-t="signOut" hidden>Sign out</button>
+        </div>
+      </div>
+      <div class="identity">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 8q10-8 20 0M5 12q7-6 14 0m-10 4q3-3 6 0m-3 4h.01"/></svg>
+        <p id="network-label">NodeMCU ESP8266</p>
+      </div>
+    </div>
+  </header>
+
+  <nav id="navigation" class="navigation" aria-label="WakeLAN" hidden>
+    <div class="frame">
+      <button data-page="devices" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h18v13H3zM12 17v4m-4 0h8"/></svg><span data-t="devices">Devices</span></button>
+      <button data-page="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h4m4 0h10M3 17h10m4 0h4M7 5h4v4H7zM13 15h4v4h-4z"/></svg><span data-t="settings">Settings</span></button>
+    </div>
+  </nav>
+
+  <main class="frame">
+    <div id="notice" class="notice" role="status" hidden></div>
+
+    <section id="login" class="login panel" aria-labelledby="login-title">
+      <h2 id="login-title" data-t="signIn">Sign in</h2>
+      <p class="muted" data-t="loginHint">Use your device password. On first boot, it appears in Serial Monitor.</p>
+      <form id="login-form">
+        <label><span data-t="devicePassword">Device password</span>
+          <input name="password" type="password" maxlength="63" autocomplete="current-password" required>
+        </label>
+        <button class="primary" data-t="signIn">Sign in</button>
+      </form>
+    </section>
+
+    <section id="devices" aria-labelledby="devices-title" hidden>
+      <div class="section-head">
+        <h2 id="devices-title" data-t="myDevices">My devices</h2>
+        <button id="add-device" class="add-device"><span aria-hidden="true">＋</span> <span data-t="addDevice">Add device</span></button>
+      </div>
+      <div id="device-list" class="device-list"></div>
+      <div id="empty" class="panel empty" hidden>
+        <h3 data-t="emptyTitle">No devices yet</h3>
+        <p class="muted" data-t="emptyHelp">Add a computer using its local IP address and Ethernet MAC address.</p>
+      </div>
+    </section>
+
+    <section id="settings" aria-labelledby="settings-title" hidden>
+      <div id="settings-overview">
+        <div class="section-head"><h2 id="settings-title" data-t="settings">Settings</h2></div>
+        <div class="settings-list">
+          <article class="settings-row">
+            <span class="settings-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 8q10-8 20 0M5 12q7-6 14 0m-10 4q3-3 6 0m-3 4h.01"/></svg></span>
+            <div class="settings-summary"><h3 data-t="wifiTitle">Wi-Fi</h3><p class="muted" id="wifi-summary"></p></div>
+            <button type="button" class="settings-edit" data-settings-open="wifi" aria-controls="settings-wifi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 16L17 3l4 4L8 20l-5 1zM14 6l4 4"/></svg><span data-t="edit">Edit</span></button>
+          </article>
+          <article class="settings-row">
+            <span class="settings-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 10l20-8-7 20-4-9zM11 13L22 2"/></svg></span>
+            <div class="settings-summary"><h3 data-t="telegramTitle">Telegram Bot</h3><p class="muted" id="telegram-status"></p></div>
+            <button type="button" class="settings-edit" data-settings-open="telegram" aria-controls="settings-telegram"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 16L17 3l4 4L8 20l-5 1zM14 6l4 4"/></svg><span data-t="edit">Edit</span></button>
+          </article>
+          <article class="settings-row">
+            <span class="settings-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 10h14v11H5zM8 10V7a4 4 0 0 1 8 0v3"/></svg></span>
+            <div class="settings-summary"><h3 data-t="security">Security</h3><p class="muted" data-t="devicePassword">Device password</p></div>
+            <button type="button" class="settings-edit" data-settings-open="security" aria-controls="settings-security"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 16L17 3l4 4L8 20l-5 1zM14 6l4 4"/></svg><span data-t="edit">Edit</span></button>
+          </article>
+        </div>
+      </div>
+        <section id="settings-wifi" class="settings-detail" aria-labelledby="settings-wifi-title" hidden>
+          <div class="section-head">
+            <h2 id="settings-wifi-title" data-t="wifiTitle" tabindex="-1">Wi-Fi</h2>
+            <button type="button" class="settings-back text-button" data-settings-back><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg><span data-t="back">Back</span></button>
+          </div>
+          <div class="panel">
+          <p id="setup-hint" class="muted" data-t="setupHelp" hidden>Connect WakeLAN to your home Wi-Fi. Then join that same network to manage your devices.</p>
+          <form id="wifi-form">
+            <label><span data-t="ssid">Wi-Fi network name</span><input name="ssid" maxlength="32" required autocomplete="off"></label>
+            <label><span data-t="wifiPassword">Home Wi-Fi password</span><input name="password" type="password" maxlength="63" autocomplete="new-password"></label>
+            <p class="muted hint" data-t="wifiHelp">Use a 2.4 GHz network. Leave the password blank for an open network.</p>
+            <p id="wifi-progress" class="hint" role="status" hidden></p>
+            <button class="primary" data-t="connectWifi">Connect to Wi-Fi</button>
+          </form>
+          <hr>
+          <div class="network-address"><a id="local-url" href="http://wakelan.local/">wakelan.local</a><a id="local-ip" hidden></a></div>
+          <form id="hostname-form">
+            <label><span data-t="hostname">Hostname</span>
+              <span class="input-suffix"><input name="hostname" required maxlength="32" pattern="[A-Za-z0-9]([A-Za-z0-9\-]{0,30}[A-Za-z0-9])?" autocapitalize="none" spellcheck="false"><span>.local</span></span>
+            </label>
+            <button data-t="saveHostname">Save hostname</button>
+          </form>
+          </div>
+        </section>
+
+        <section id="settings-telegram" class="settings-detail" aria-labelledby="settings-telegram-title" hidden>
+          <div class="section-head">
+            <h2 id="settings-telegram-title" data-t="telegramTitle" tabindex="-1">Telegram Bot</h2>
+            <button type="button" class="settings-back text-button" data-settings-back><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg><span data-t="back">Back</span></button>
+          </div>
+          <div class="panel">
+            <p class="muted hint" data-t="telegramHelp">Use a private bot to wake devices while away from home.</p>
+            <form id="telegram-form">
+              <label><span data-t="botToken">Bot token</span><input name="token" type="password" maxlength="100" autocomplete="new-password" required></label>
+              <label><span data-t="userId">Allowed user ID</span><input name="userId" inputmode="numeric" pattern="[1-9][0-9]{0,15}" maxlength="16" required></label>
+              <label><span data-t="botLanguage">Bot language</span>
+                <select name="language"><option value="en">English</option><option value="vi">Tiếng Việt</option></select>
+              </label>
+              <div class="form-actions"><button data-t="saveTelegram">Save Telegram</button><button class="danger text-button" id="disable-telegram" type="button" data-t="disable">Disable</button></div>
+            </form>
+          </div>
+        </section>
+        <section id="settings-security" class="settings-detail" aria-labelledby="settings-security-title" hidden>
+          <div class="section-head">
+            <h2 id="settings-security-title" data-t="security" tabindex="-1">Security</h2>
+            <button type="button" class="settings-back text-button" data-settings-back><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg><span data-t="back">Back</span></button>
+          </div>
+          <div class="panel">
+            <p class="muted hint" data-t="securityHelp">The same device password signs you in and connects to ESP-WOL-Setup.</p>
+            <form id="password-form">
+              <label><span data-t="newPassword">New device password</span><input name="password" type="password" minlength="12" maxlength="63" autocomplete="new-password" required></label>
+              <label><span data-t="confirmPassword">Confirm password</span><input name="confirmation" type="password" minlength="12" maxlength="63" autocomplete="new-password" required></label>
+              <p class="muted hint" data-t="passwordHelp">Use 12–63 characters without accents. Saving restarts the device.</p>
+              <button class="add-device"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 10h14v11H5zM8 10V7a4 4 0 0 1 8 0v3"/></svg><span data-t="changePassword">Change password</span></button>
+            </form>
+          </div>
+        </section>
+    </section>
+  </main>
+  <footer class="frame"><span>WakeLAN · ESP8266</span><span data-t="localAccess">Local network access</span></footer>
+
+  <dialog id="device-dialog" aria-labelledby="device-dialog-title">
+    <form id="device-form">
+      <div class="panel-head"><h2 id="device-dialog-title"></h2><button type="button" id="close-dialog" class="text-button" data-t="close">Close</button></div>
+      <label><span data-t="deviceName">Device name</span><input name="name" maxlength="48" required placeholder="Studio PC"></label>
+      <label><span data-t="deviceIp">Local IP address</span><input name="ip" maxlength="15" required placeholder="192.168.1.24" spellcheck="false"></label>
+      <label><span data-t="deviceMac">Ethernet MAC address</span><input name="mac" maxlength="17" required placeholder="02:4A:BC:82:66:01" spellcheck="false" autocapitalize="characters"></label>
+      <label><span data-t="deviceIcon">Device icon</span>
+        <select name="icon">
+          <option value="0" data-t="desktop">Desktop</option>
+          <option value="1" data-t="server">Server</option>
+          <option value="2" data-t="laptop">Laptop</option>
+        </select>
+      </label>
+      <p id="device-error" class="danger" role="alert" hidden></p>
+      <div class="form-actions"><button class="primary" data-t="saveDevice">Save device</button><button type="button" class="danger text-button" id="remove-device" data-t="remove">Remove</button></div>
+    </form>
+  </dialog>
+
+  <template id="device-template">
+    <article class="device">
+      <div class="device-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h18v13H3zM12 17v4m-4 0h8"/></svg></div>
+      <div class="device-details"><h3></h3><p class="device-ip"></p></div>
+      <span class="badge state"></span>
+      <div class="device-actions">
+        <button data-action="check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12h5l3-8 4 16 3-8h5"/></svg><span data-t="check">Check</span></button>
+        <button class="primary" data-action="wake"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v10M6 5a9 9 0 1 0 12 0"/></svg><span data-t="wake">Wake</span></button>
+        <button class="text-button" data-action="edit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 16L17 3l4 4L8 20l-5 1zM14 6l4 4"/></svg></button>
+      </div>
+    </article>
+  </template>
+</body>
+</html>
