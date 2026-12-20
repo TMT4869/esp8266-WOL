@@ -11,6 +11,19 @@ Telegram control while away and a local Web UI or HTTP API for managing Wake-on-
 - Use the Ethernet adapter MAC address and reserve the PC's IP address on your router. Allow ping from the ESP if you want status checks. Ensure the router forwards broadcasts between Wi-Fi and Ethernet on the same subnet, and disable client isolation for the setup network.
 - Use the device on a trusted local network. Do not forward port 80 or UDP port 9 to the Internet. Local HTTP does not encrypt credentials or sessions. Wi-Fi credentials, bot token, and device password are stored in flash, so protect physical access.
 
+## Firmware download
+
+[Download WakeLAN v1.0.0 for NodeMCU ESP8266](https://github.com/TMT4869/esp8266-WOL/releases/download/v1.0.0/WakeLAN-nodemcuv2.bin) · [Release notes and checksums](https://github.com/TMT4869/esp8266-WOL/releases/tag/v1.0.0)
+
+For a NodeMCU 1.0 ESP-12E/12F with 4 MB flash, write the image at offset `0x0` with esptool. Replace `COM7` with your board's serial port.
+
+```powershell
+py -m pip install esptool==4.11.0
+py -m esptool --chip esp8266 --port COM7 write_flash --flash_mode dio --flash_freq 40m --flash_size 4MB 0x0 WakeLAN-nodemcuv2.bin
+```
+
+For firmware updates, write the image without performing a full flash erase to keep the existing LittleFS configuration. Open the serial monitor at 115200 baud and follow the first-time setup steps below if the board is new.
+
 ## Build and flash
 
 Install PlatformIO Core or the PlatformIO VS Code extension. From PowerShell in the project directory, create the environment and build the firmware:
@@ -93,6 +106,3 @@ Use the target PC's actual reserved IP and Ethernet MAC. The request sends a rea
 ## License
 
 Licensed under [PolyForm Noncommercial 1.0.0](LICENSE). Commercial use requires prior written permission from [TMT4869](https://github.com/TMT4869).
-
-
-
