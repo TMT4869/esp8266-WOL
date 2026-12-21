@@ -1,5 +1,6 @@
 #include "Internal.h"
 #include <ESP8266mDNS.h>
+#include <Ticker.h>
 
 bool trial=false, apOpen=false, mdnsReady=false;
 const char *wifiResult="idle";
@@ -9,6 +10,30 @@ static IPAddress address;
 static bool connected=false;
 static WiFiEventHandler ipHandler;
 static volatile bool freshAddress=false;
+
+static constexpr uint32_t ledIntervalMs = 5000;
+static constexpr uint32_t ledPulseMs = 150;
+static Ticker ledInterval, ledPulse;
+static bool ledOnline = false;
+
+static void updateStatusLed(bool online) {
+  if (online != ledOnline) {
+    ledOnline = online;
+    if (online) {
+      // Telegram can block loop() while waiting for HTTPS. Use timers for both
+      // edges so a short flash does not stay lit until the request finishes.
+      digitalWrite(LED_BUILTIN, HIGH);
+      ledInterval.attach_ms(ledIntervalMs, [] {
+        digitalWrite(LED_BUILTIN, LOW);
+        ledPulse.once_ms(ledPulseMs, [] { digitalWrite(LED_BUILTIN, HIGH); });
+      });
+    } else {
+      ledInterval.detach();
+      ledPulse.detach();
+    }
+  }
+  if (!online) digitalWrite(LED_BUILTIN, (millis() / 500) % 2);
+}
 
 static void openAP() {
   WiFi.mode(WIFI_AP_STA);
@@ -42,6 +67,7 @@ void networkBegin() {
   });
   pinMode(0,INPUT_PULLUP);
   pinMode(LED_BUILTIN,OUTPUT);
+  digitalWrite(LED_BUILTIN,HIGH);
   WiFi.persistent(false);
   WiFi.mode(WIFI_STA);
   WiFi.hostname(cfg.hostname);
@@ -121,7 +147,7 @@ void networkLoop() {
     WiFi.softAPdisconnect(true);
     apOpen=false;
   }
-  digitalWrite(LED_BUILTIN,online?LOW:(millis()/500)%2);
+  updateStatusLed(online && !trial);
   if (!online || trial) {
     if (connected) {
       MDNS.close();

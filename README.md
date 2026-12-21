@@ -13,7 +13,7 @@ Telegram control while away and a local Web UI or HTTP API for managing Wake-on-
 
 ## Firmware download
 
-[Download WakeLAN v1.0.0 for NodeMCU ESP8266](https://github.com/TMT4869/esp8266-WOL/releases/download/v1.0.0/WakeLAN-nodemcuv2.bin) · [Release notes and checksums](https://github.com/TMT4869/esp8266-WOL/releases/tag/v1.0.0)
+[Download WakeLAN v1.0.1 for NodeMCU ESP8266](https://github.com/TMT4869/esp8266-WOL/releases/download/v1.0.1/WakeLAN-nodemcuv2.bin) · [Release notes and checksums](https://github.com/TMT4869/esp8266-WOL/releases/tag/v1.0.1)
 
 For a NodeMCU 1.0 ESP-12E/12F with 4 MB flash, write the image at offset `0x0` with esptool. Replace `COM7` with your board's serial port.
 
